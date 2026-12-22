@@ -10,7 +10,7 @@ export const config = {
 }
 
 const REQUESTY_URL = 'https://router.requesty.ai/v1/chat/completions'
-const DEFAULT_MODEL = process.env.REQUESTY_MODEL || 'openai/gpt-5-nano'
+const DEFAULT_MODEL = process.env.REQUESTY_MODEL || 'openai/gpt-5.4-nano'
 const MAX_MESSAGE_LENGTH = 500
 const MAX_HISTORY = 6
 const MAX_OUTPUT_TOKENS = 900

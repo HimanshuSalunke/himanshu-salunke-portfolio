@@ -553,7 +553,7 @@ app.get('/api/current-focus', (req, res) => {
 const NEURA_MAX_MESSAGE_LENGTH = 500;
 const NEURA_MAX_HISTORY = 6;
 const NEURA_MAX_OUTPUT_TOKENS = 900;
-const NEURA_MODEL = process.env.REQUESTY_MODEL || 'openai/gpt-5-nano';
+const NEURA_MODEL = process.env.REQUESTY_MODEL || 'openai/gpt-5.4-nano';
 
 function normalizeNeuraHistory(input) {
   if (!Array.isArray(input)) return [];
