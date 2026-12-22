@@ -138,7 +138,7 @@ const Project: React.FC = () => {
     )
   }
 
-  const shareImageUrl = `${SITE_CONFIG.url}/api/og?title=${encodeURIComponent(project.title)}&role=${encodeURIComponent(project.category)}`
+  const shareImageUrl = `${SITE_CONFIG.url}${encodeURI(project.coverImage || "/og-card.png")}`
 
   return (
     <ErrorBoundary>
