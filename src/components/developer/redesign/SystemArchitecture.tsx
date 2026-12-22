@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useEffect, useState } from 'react'
 import { motion } from 'framer-motion'
 import {
     SiReact, SiTypescript, SiVite, SiTailwindcss, SiVercel,
@@ -249,15 +249,44 @@ const deploymentInfo = {
     functions: 'Consolidated API',
     cdn: 'Global CDN with edge caching',
     ssl: 'Automatic HTTPS with Let\'s Encrypt',
-    domains: ['himanshu-salunke.vercel.app'],
-    performance: {
-        lighthouse: '95+ Performance Score',
-        coreWebVitals: 'All metrics in green',
-        loadTime: '< 2s First Contentful Paint'
-    }
+    domains: ['himanshu-salunke.vercel.app']
 }
 
+// "Poor" thresholds from web.dev, used to scale the bars
+const POOR_TTFB_MS = 1800
+const POOR_FCP_MS = 3000
+
+/** Timings the browser recorded for this visitor's own page load. */
+const usePageTimings = () => {
+    const [timings, setTimings] = useState<{ ttfb?: number; fcp?: number }>({})
+
+    useEffect(() => {
+        const [navigation] = performance.getEntriesByType('navigation') as PerformanceNavigationTiming[]
+        setTimings({ ttfb: navigation?.responseStart })
+
+        // The paint can land after mount when this page is the entry point
+        const observer = new PerformanceObserver((list) => {
+            const [paint] = list.getEntriesByName('first-contentful-paint')
+            if (paint) setTimings((prev) => ({ ...prev, fcp: paint.startTime }))
+        })
+        observer.observe({ type: 'paint', buffered: true })
+        return () => observer.disconnect()
+    }, [])
+
+    return timings
+}
+
+const formatTiming = (ms?: number) => {
+    if (ms === undefined) return '-'
+    return ms < 1000 ? `${Math.round(ms)}ms` : `${(ms / 1000).toFixed(1)}s`
+}
+
+const barWidth = (ms: number | undefined, poor: number) =>
+    ms === undefined ? '0%' : `${Math.max(5, Math.round(100 - (ms / poor) * 100))}%`
+
 export const SystemArchitecture: React.FC = () => {
+    const { ttfb, fcp } = usePageTimings()
+
     return (
         <section className="py-12 sm:py-20 px-4 relative">
             {/* Decorative Background Elements */}
@@ -365,20 +394,20 @@ export const SystemArchitecture: React.FC = () => {
                             <div className="p-5 rounded-xl bg-white dark:bg-white/5 border border-neutral-200 dark:border-white/10 relative overflow-hidden group">
                                 <div className="absolute inset-0 bg-green-500/5 translate-y-full group-hover:translate-y-0 transition-transform duration-500 ease-out" />
                                 <div className="relative z-10">
-                                    <div className="text-4xl font-black text-neutral-900 dark:text-white mb-2">98</div>
-                                    <div className="text-xs text-green-600 dark:text-green-400 font-mono">Lighthouse Score</div>
+                                    <div className="text-4xl font-black text-neutral-900 dark:text-white mb-2">{formatTiming(ttfb)}</div>
+                                    <div className="text-xs text-green-600 dark:text-green-400 font-mono">Server Response (your visit)</div>
                                     <div className="w-full bg-neutral-200 dark:bg-white/10 h-1 mt-4 rounded-full overflow-hidden">
-                                        <div className="h-full bg-green-500 w-[98%] shadow-[0_0_10px_rgba(34,197,94,0.5)]" />
+                                        <div className="h-full bg-green-500 shadow-[0_0_10px_rgba(34,197,94,0.5)]" style={{ width: barWidth(ttfb, POOR_TTFB_MS) }} />
                                     </div>
                                 </div>
                             </div>
                             <div className="p-5 rounded-xl bg-white dark:bg-white/5 border border-neutral-200 dark:border-white/10 relative overflow-hidden group">
                                 <div className="absolute inset-0 bg-blue-500/5 translate-y-full group-hover:translate-y-0 transition-transform duration-500 ease-out" />
                                 <div className="relative z-10">
-                                    <div className="text-4xl font-black text-neutral-900 dark:text-white mb-2">0.1s</div>
-                                    <div className="text-xs text-blue-600 dark:text-blue-400 font-mono">First Contentful Paint</div>
+                                    <div className="text-4xl font-black text-neutral-900 dark:text-white mb-2">{formatTiming(fcp)}</div>
+                                    <div className="text-xs text-blue-600 dark:text-blue-400 font-mono">First Contentful Paint (your visit)</div>
                                     <div className="w-full bg-neutral-200 dark:bg-white/10 h-1 mt-4 rounded-full overflow-hidden">
-                                        <div className="h-full bg-blue-500 w-[95%] shadow-[0_0_10px_rgba(59,130,246,0.5)]" />
+                                        <div className="h-full bg-blue-500 shadow-[0_0_10px_rgba(59,130,246,0.5)]" style={{ width: barWidth(fcp, POOR_FCP_MS) }} />
                                     </div>
                                 </div>
                             </div>

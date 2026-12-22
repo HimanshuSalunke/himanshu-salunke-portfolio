@@ -1,3 +1,4 @@
+import type { VercelRequest, VercelResponse } from '@vercel/node'
 import { ImageResponse } from '@vercel/og'
 import React from 'react'
 
@@ -5,15 +6,16 @@ export const config = {
   runtime: 'nodejs',
 }
 
-export default async function handler(req: Request) {
+export default async function handler(req: VercelRequest, res: VercelResponse) {
   try {
-    const { searchParams } = new URL(req.url)
+    // Node functions receive a relative URL, so a base is required
+    const { searchParams } = new URL(req.url || '/', 'https://himanshu-salunke.vercel.app')
 
     // Dynamic params with defaults
     const title = searchParams.get('title') || 'Himanshu Salunke'
     const role = searchParams.get('role') || 'Data Scientist & AI Engineer'
 
-    return new ImageResponse(
+    const image = new ImageResponse(
       (
         <div
           style={{
@@ -148,10 +150,13 @@ export default async function handler(req: Request) {
         height: 630,
       }
     )
+
+    const png = Buffer.from(await image.arrayBuffer())
+    res.setHeader('Content-Type', 'image/png')
+    res.setHeader('Cache-Control', 'public, max-age=86400')
+    return res.status(200).send(png)
   } catch (e: unknown) {
     console.error(e)
-    return new Response(`Failed to generate the image`, {
-      status: 500,
-    })
+    return res.status(500).send('Failed to generate the image')
   }
 }

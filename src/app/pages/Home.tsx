@@ -30,14 +30,14 @@ const Home: React.FC = () => {
           {JSON.stringify({
             "@context": "https://schema.org",
             "@type": "Person",
-            "name": "Himanshu",
+            "name": "Himanshu Salunke",
             "jobTitle": "Aspiring Data Scientist",
             "description": "Aspiring Data Scientist specializing in React, TypeScript, Python, and cutting-edge AI technologies",
-            "url": "https://himanshu-portfolio.com",
+            "url": "https://himanshu-salunke.vercel.app",
             "sameAs": [
-              "https://github.com/himanshu",
-              "https://linkedin.com/in/himanshu",
-              "https://twitter.com/himanshu"
+              "https://github.com/HimanshuSalunke",
+              "https://www.linkedin.com/in/himanshuksalunke",
+              "https://twitter.com/Wiser_0221"
             ],
             "knowsAbout": [
               "React",

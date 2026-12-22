@@ -13,10 +13,15 @@ const About: React.FC = () => {
           {JSON.stringify({
             "@context": "https://schema.org",
             "@type": "Person",
-            "name": "Himanshu",
+            "name": "Himanshu Salunke",
             "jobTitle": "Aspiring Data Scientist",
             "description": "Aspiring Data Scientist passionate about creating intelligent solutions",
-            "url": "https://portfolio.example.com/about",
+            "url": "https://himanshu-salunke.vercel.app/about",
+            "sameAs": [
+              "https://github.com/HimanshuSalunke",
+              "https://www.linkedin.com/in/himanshuksalunke",
+              "https://twitter.com/Wiser_0221"
+            ],
             "knowsAbout": ["React", "TypeScript", "Python", "Machine Learning", "AI", "Microsoft Fabric", "Apache Spark", "Web Development"]
           })}
         </script>

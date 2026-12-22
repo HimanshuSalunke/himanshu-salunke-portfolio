@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom'
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion'
 import { useNavigate } from 'react-router-dom'
 import { ArrowRight, FileText, FolderOpen, LayoutGrid, Rocket, Search, Sparkles, X } from 'lucide-react'
+import { fetchAllProjects } from '../../utils/projectAPI'
 
 interface SearchResult {
   id: string
@@ -18,65 +19,9 @@ interface GlobalSearchProps {
   expand?: boolean
 }
 
-const SEARCH_DATA: SearchResult[] = [
+const PAGE_RESULTS: SearchResult[] = [
   {
-    id: '1',
-    title: 'AI/ML Dashboard',
-    type: 'project',
-    url: '/work/ai-ml-dashboard',
-    description: 'Machine learning dashboard with real-time analytics',
-    category: 'AI/ML'
-  },
-  {
-    id: '2',
-    title: 'React Performance Optimizer',
-    type: 'project',
-    url: '/work/react-performance-optimizer',
-    description: 'Tool for optimizing React application performance',
-    category: 'Web Development'
-  },
-  {
-    id: '3',
-    title: 'Modern React Dashboard',
-    type: 'project',
-    url: '/work/react-dashboard',
-    description: 'A comprehensive dashboard built with React, TypeScript, and modern UI components',
-    category: 'Web Development'
-  },
-  {
-    id: '4',
-    title: 'Mobile App',
-    type: 'project',
-    url: '/work/mobile-app',
-    description: 'Cross-platform mobile application with React Native',
-    category: 'Mobile Development'
-  },
-  {
-    id: '5',
-    title: 'Machine Learning Fundamentals',
-    type: 'article',
-    url: 'https://www.linkedin.com/pulse/what-machine-learning-himanshu-salunke-dwgef/',
-    description: 'A comprehensive introduction to machine learning concepts',
-    category: 'Machine Learning'
-  },
-  {
-    id: '6',
-    title: 'Linear Regression Guide',
-    type: 'article',
-    url: 'https://www.linkedin.com/pulse/what-regression-machine-learning-himanshu-salunke-m0zff/',
-    description: 'Master linear regression from basics to advanced concepts',
-    category: 'Machine Learning'
-  },
-  {
-    id: '7',
-    title: 'Gradient Descent',
-    type: 'article',
-    url: 'https://www.linkedin.com/pulse/what-gradient-descent-machine-learning-himanshu-salunke-ray0f/',
-    description: 'Comprehensive guide to gradient descent optimization algorithm',
-    category: 'Machine Learning'
-  },
-  {
-    id: '8',
+    id: 'page-about',
     title: 'About Me',
     type: 'page',
     url: '/about',
@@ -84,7 +29,7 @@ const SEARCH_DATA: SearchResult[] = [
     category: 'Profile'
   },
   {
-    id: '9',
+    id: 'page-contact',
     title: 'Contact',
     type: 'page',
     url: '/contact',
@@ -92,7 +37,7 @@ const SEARCH_DATA: SearchResult[] = [
     category: 'Contact'
   },
   {
-    id: '10',
+    id: 'page-work',
     title: 'Work',
     type: 'page',
     url: '/work',
@@ -100,22 +45,57 @@ const SEARCH_DATA: SearchResult[] = [
     category: 'Portfolio'
   },
   {
-    id: '11',
+    id: 'page-articles',
     title: 'Articles',
     type: 'page',
     url: '/articles',
     description: 'Read my latest articles and blog posts',
     category: 'Blog'
-  },
-  {
-    id: '12',
-    title: 'Now',
-    type: 'page',
-    url: '/now',
-    description: 'What I\'m currently working on and learning',
-    category: 'Current'
   }
 ]
+
+let searchIndexPromise: Promise<SearchResult[]> | null = null
+
+/** Built from the live project and article data the first time search opens. */
+const getSearchIndex = (): Promise<SearchResult[]> => {
+  searchIndexPromise ??= Promise.allSettled([
+    fetchAllProjects(),
+    import('../../data/articles')
+  ]).then(([projects, articles]) => {
+    // Keep whatever loaded, but retry on the next open if anything failed.
+    if (projects.status === 'rejected' || articles.status === 'rejected') {
+      searchIndexPromise = null
+    }
+
+    const projectResults: SearchResult[] =
+      projects.status === 'fulfilled'
+        ? projects.value.map((project) => ({
+            id: `project-${project.id}`,
+            title: project.title,
+            type: 'project',
+            url: `/work/${project.id}`,
+            description: project.summary,
+            category: project.category
+          }))
+        : []
+
+    const articleResults: SearchResult[] =
+      articles.status === 'fulfilled'
+        ? articles.value.articles.map((article) => ({
+            id: `article-${article.id}`,
+            title: article.title,
+            type: 'article',
+            url: article.link,
+            description: article.excerpt,
+            category: article.category
+          }))
+        : []
+
+    return [...projectResults, ...articleResults, ...PAGE_RESULTS]
+  })
+
+  return searchIndexPromise
+}
 
 export const GlobalSearch: React.FC<GlobalSearchProps> = ({ variant = 'default', expand = false }) => {
   const [isOpen, setIsOpen] = useState(false)
@@ -123,6 +103,7 @@ export const GlobalSearch: React.FC<GlobalSearchProps> = ({ variant = 'default',
   const [searchTerm, setSearchTerm] = useState('')
   const [results, setResults] = useState<SearchResult[]>([])
   const [isLoading, setIsLoading] = useState(false)
+  const [searchIndex, setSearchIndex] = useState<SearchResult[] | null>(null)
   const navigate = useNavigate()
   const modalRef = useRef<HTMLDivElement>(null)
   const prefersReducedMotion = useReducedMotion()
@@ -133,19 +114,37 @@ export const GlobalSearch: React.FC<GlobalSearchProps> = ({ variant = 'default',
   }, [])
 
   useEffect(() => {
+    if (!isOpen) return
+
+    let isActive = true
+    void getSearchIndex().then((items) => {
+      if (isActive) setSearchIndex(items)
+    })
+    return () => {
+      isActive = false
+    }
+  }, [isOpen])
+
+  useEffect(() => {
     if (searchTerm.length > 0) {
-      setIsLoading(true)
-      const filtered = SEARCH_DATA.filter(item =>
-        item.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        item.description?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        item.category?.toLowerCase().includes(searchTerm.toLowerCase())
+      if (!searchIndex) {
+        setIsLoading(true)
+        return
+      }
+      const term = searchTerm.toLowerCase()
+      const filtered = searchIndex.filter(item =>
+        item.type === term ||
+        item.title.toLowerCase().includes(term) ||
+        item.description?.toLowerCase().includes(term) ||
+        item.category?.toLowerCase().includes(term)
       )
       setResults(filtered)
       setIsLoading(false)
     } else {
       setResults([])
+      setIsLoading(false)
     }
-  }, [searchTerm])
+  }, [searchTerm, searchIndex])
 
   // Handle keyboard events and backdrop clicks
   useEffect(() => {
@@ -241,7 +240,7 @@ export const GlobalSearch: React.FC<GlobalSearchProps> = ({ variant = 'default',
     setResults([])
   }
 
-  const quickLinks = SEARCH_DATA.filter((item) => item.type === 'page').slice(0, 4)
+  const quickLinks = PAGE_RESULTS
   const groupedResults = {
     project: results.filter((item) => item.type === 'project'),
     article: results.filter((item) => item.type === 'article'),
@@ -256,7 +255,7 @@ export const GlobalSearch: React.FC<GlobalSearchProps> = ({ variant = 'default',
       onClick={() => handleResultClick(result)}
       initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: index * 0.04 }}
+      transition={{ delay: Math.min(index, 8) * 0.04 }}
       whileHover={prefersReducedMotion ? undefined : { x: 2 }}
     >
       <div
@@ -368,8 +367,8 @@ export const GlobalSearch: React.FC<GlobalSearchProps> = ({ variant = 'default',
           <div className="flex flex-wrap gap-2">
             {[
               { label: 'Projects', icon: Rocket, query: 'project' },
-              { label: 'Articles', icon: FileText, query: 'machine' },
-              { label: 'Pages', icon: FolderOpen, query: 'about' },
+              { label: 'Articles', icon: FileText, query: 'article' },
+              { label: 'Pages', icon: FolderOpen, query: 'page' },
             ].map(({ label, icon: Icon, query }) => (
               <button
                 key={label}

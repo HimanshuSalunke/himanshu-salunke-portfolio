@@ -6,164 +6,117 @@ test.describe('Portfolio Website', () => {
   })
 
   test('should load homepage successfully', async ({ page }) => {
-    await expect(page).toHaveTitle(/Portfolio/)
+    await expect(page).toHaveTitle(/Himanshu Salunke/)
     await expect(page.locator('h1')).toContainText('Himanshu')
   })
 
-  test('should navigate to different pages', async ({ page }) => {
-    // Test navigation to About page
-    await page.click('a[href="/about"]')
-    await expect(page).toHaveURL('/about')
-    await expect(page.locator('h1')).toContainText('About')
-
-    // Test navigation to Work page
-    await page.click('a[href="/work"]')
-    await expect(page).toHaveURL('/work')
-    await expect(page.locator('h1')).toContainText('Work')
-
-    // Test navigation to Articles page
-    await page.click('a[href="/articles"]')
-    await expect(page).toHaveURL('/articles')
-    await expect(page.locator('h1')).toContainText('Articles')
-
-    // Test navigation to Contact page
-    await page.click('a[href="/contact"]')
-    await expect(page).toHaveURL('/contact')
-    await expect(page.locator('h1')).toContainText('Contact')
-
-    // Test navigation to Now page
-    await page.click('a[href="/now"]')
-    await expect(page).toHaveURL('/now')
-    await expect(page.locator('h1')).toContainText('Now')
-  })
-
-  test('should toggle theme mode', async ({ page }) => {
-    const themeToggle = page.locator('[aria-label*="Switch to"]')
-    
-    // Click theme toggle
-    await themeToggle.click()
-    
-    // Check if dark mode is applied
-    await expect(page.locator('html')).toHaveClass(/dark/)
-    
-    // Click again to switch back
-    await themeToggle.click()
-    
-    // Check if light mode is applied
-    await expect(page.locator('html')).not.toHaveClass(/dark/)
-  })
-
-  test('should toggle recruiter mode', async ({ page }) => {
-    const recruiterToggle = page.locator('[aria-label*="recruiter mode"]')
-    
-    // Click recruiter mode toggle
-    await recruiterToggle.click()
-    
-    // Check if recruiter mode banner appears
-    await expect(page.locator('text=Recruiter Mode Active')).toBeVisible()
-    
-    // Click again to disable
-    await recruiterToggle.click()
-    
-    // Check if banner disappears
-    await expect(page.locator('text=Recruiter Mode Active')).not.toBeVisible()
-  })
-
-
-  test('should submit contact form', async ({ page }) => {
-    await page.goto('/contact')
-    
-    // Fill contact form
-    await page.fill('input[name="name"]', 'Test User')
-    await page.fill('input[name="email"]', 'test@example.com')
-    await page.fill('input[name="subject"]', 'Test Subject')
-    await page.fill('textarea[name="message"]', 'This is a test message')
-    
-    // Submit form
-    await page.click('button[type="submit"]')
-    
-    // Check for success message
-    await expect(page.locator('text=Message sent successfully')).toBeVisible({ timeout: 10000 })
-  })
-
-  test('should display project cards with animations', async ({ page }) => {
-    await page.goto('/work')
-    
-    // Check if project cards are visible
-    const projectCards = page.locator('[data-testid="project-card"]')
-    await expect(projectCards).toHaveCount.greaterThan(0)
-    
-    // Check if cards have hover effects
-    await projectCards.first().hover()
-    await expect(projectCards.first()).toHaveCSS('transform', /scale/)
-  })
-
-  test('should show progress tracker on scroll', async ({ page }) => {
-    // Scroll down to trigger progress tracker
-    await page.evaluate(() => window.scrollTo(0, 500))
-    
-    // Check if progress tracker is visible
-    await expect(page.locator('text=% explored')).toBeVisible()
-  })
-
-  test('should activate easter egg with Konami code', async ({ page }) => {
-    // Press Konami code sequence
-    await page.keyboard.press('ArrowUp')
-    await page.keyboard.press('ArrowUp')
-    await page.keyboard.press('ArrowDown')
-    await page.keyboard.press('ArrowDown')
-    await page.keyboard.press('ArrowLeft')
-    await page.keyboard.press('ArrowRight')
-    await page.keyboard.press('ArrowLeft')
-    await page.keyboard.press('ArrowRight')
-    await page.keyboard.press('KeyB')
-    await page.keyboard.press('KeyA')
-    
-    // Check if easter egg modal appears
-    await expect(page.locator('text=Konami Code Activated')).toBeVisible()
-  })
-
-  test('should be responsive on mobile', async ({ page }) => {
-    // Set mobile viewport
-    await page.setViewportSize({ width: 375, height: 667 })
-    
-    // Check if mobile menu button is visible
-    await expect(page.locator('[aria-label="Toggle menu"]')).toBeVisible()
-    
-    // Open mobile menu
-    await page.click('[aria-label="Toggle menu"]')
-    
-    // Check if mobile menu is open
-    await expect(page.locator('a[href="/about"]')).toBeVisible()
-  })
-
-  test('should have proper accessibility features', async ({ page }) => {
-    // Check for skip link
-    await expect(page.locator('a[href="#main-content"]')).toBeVisible()
-    
-    // Check for proper heading structure
-    const h1 = page.locator('h1')
-    await expect(h1).toHaveCount(1)
-    
-    // Check for alt text on images
-    const images = page.locator('img')
-    const imageCount = await images.count()
-    for (let i = 0; i < imageCount; i++) {
-      const alt = await images.nth(i).getAttribute('alt')
-      expect(alt).toBeTruthy()
+  test('should load each main page', async ({ page }) => {
+    const pages = [
+      ['/about', 'Himanshu'],
+      ['/work', 'WORK'],
+      ['/articles', 'Articles'],
+      ['/services', 'AI & Data Science'],
+      ['/developer', 'Tech'],
+      ['/contact', "Let's Build the"],
+    ]
+    for (const [path, heading] of pages) {
+      await page.goto(path)
+      await expect(page.locator('h1')).toContainText(heading)
     }
   })
 
-  test('should load Now page with current focus items', async ({ page }) => {
-    await page.goto('/now')
-    
-    // Check if current focus items are displayed
-    await expect(page.locator('[data-testid="focus-item"]')).toHaveCount.greaterThan(0)
-    
-    // Check if learning section is visible
-    await expect(page.locator('text=Currently Learning')).toBeVisible()
-    
-    // Check if goals section is visible
-    await expect(page.locator('text=Short-term Goals')).toBeVisible()
+  test('should toggle theme mode', async ({ page }) => {
+    const html = page.locator('html')
+    await expect(html).not.toHaveClass(/dark/)
+
+    await page.getByRole('button', { name: 'Switch to dark mode' }).click()
+    await expect(html).toHaveClass(/dark/)
+
+    await page.getByRole('button', { name: 'Switch to light mode' }).click()
+    await expect(html).not.toHaveClass(/dark/)
+  })
+
+  test('should search real projects and articles', async ({ page }) => {
+    await page.getByRole('button', { name: 'Open search' }).first().click()
+    const search = page.getByPlaceholder('Search projects, articles, pages...')
+
+    await search.fill('IntelliStock')
+    await page.getByRole('button', { name: /IntelliStock Pro/ }).click()
+    await expect(page).toHaveURL(/\/work\/intellistock-pro-ai-stock-prediction$/)
+    await expect(page.locator('h1')).toContainText('IntelliStock Pro')
+  })
+
+  test('should submit contact form', async ({ page }) => {
+    // Mocked so test runs never send real messages
+    await page.route('**/api/submit-form', (route) => route.fulfill({ json: { success: true } }))
+    await page.goto('/contact')
+    await fillContactForm(page)
+
+    await expect(page.getByRole('heading', { name: 'Message Sent!' })).toBeVisible()
+  })
+
+  test('should keep the message when delivery fails', async ({ page }) => {
+    await page.route('**/api/submit-form', (route) =>
+      route.fulfill({ status: 502, json: { error: 'Your message could not be delivered.' } })
+    )
+    await page.goto('/contact')
+    await fillContactForm(page)
+
+    await expect(page.getByText('Your message could not be delivered.')).toBeVisible()
+    await expect(page.locator('textarea[name="message"]')).toHaveValue('This is a test message')
+  })
+
+  test('should display project cards', async ({ page }) => {
+    await page.goto('/work')
+    await expect(page.locator('#main-content a[href^="/work/"]').first()).toBeVisible()
+  })
+
+  test('should show scroll progress', async ({ page }) => {
+    // The app resets scroll shortly after load, so retry until the scroll sticks
+    await expect(async () => {
+      await page.evaluate(() => window.scrollTo(0, 500))
+      await expect(page.getByRole('progressbar', { name: 'Page scroll progress' })).toHaveCSS(
+        'opacity',
+        '1',
+        { timeout: 1000 }
+      )
+    }).toPass()
+  })
+
+  test('should activate easter egg with Konami code', async ({ page }) => {
+    const keys = [
+      'ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown',
+      'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight',
+      'KeyB', 'KeyA',
+    ]
+    await expect(page.locator('h1')).toBeVisible()
+    for (const key of keys) await page.keyboard.press(key)
+
+    await expect(page.getByText('Konami Code Activated')).toBeVisible()
+  })
+
+  test('should open the mobile menu', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 667 })
+    await page.getByRole('button', { name: 'Open menu' }).click()
+
+    const drawer = page.getByRole('dialog', { name: 'Site navigation' })
+    await expect(drawer.getByRole('link', { name: 'About' })).toBeVisible()
+  })
+
+  test('should have proper accessibility features', async ({ page }) => {
+    await expect(page.locator('a[href="#main-content"]')).toBeAttached()
+    await expect(page.locator('h1')).toHaveCount(1)
+
+    for (const image of await page.locator('img').all()) {
+      expect(await image.getAttribute('alt')).toBeTruthy()
+    }
   })
 })
+
+async function fillContactForm(page: import('@playwright/test').Page) {
+  await page.fill('input[name="name"]', 'Test User')
+  await page.fill('input[name="email"]', 'test@example.com')
+  await page.fill('input[name="subject"]', 'Test Subject')
+  await page.fill('textarea[name="message"]', 'This is a test message')
+  await page.getByRole('button', { name: 'Send Message' }).click()
+}

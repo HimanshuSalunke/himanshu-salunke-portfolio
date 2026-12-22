@@ -137,12 +137,15 @@ async function sendToSlack(data: ContactFormData): Promise<boolean> {
           {
             type: 'mrkdwn',
             text: `*Subject:*\n${data.subject}`
-          },
-          {
-            type: 'mrkdwn',
-            text: `*Message:*\n${data.message.substring(0, 500)}${data.message.length > 500 ? '...' : ''}`
           }
         ]
+      },
+      {
+        type: 'section',
+        text: {
+          type: 'mrkdwn',
+          text: `*Message:*\n${data.message}`
+        }
       },
       {
         type: 'context',
@@ -227,9 +230,12 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     // Send notification to Slack
     const slackSuccess = await sendToSlack(formData)
 
-    // Log results
+    // Slack is the only place messages are delivered, so never report success without it
     if (!slackSuccess) {
-      console.warn('Failed to send to Slack, but form submission was valid')
+      console.error('Contact form message was not delivered to Slack')
+      return res.status(502).json({
+        error: 'Your message could not be delivered. Please email contact.himanshusalunke@gmail.com instead.'
+      })
     }
 
     // Log successful submission (without sensitive data)

@@ -1,85 +1,75 @@
 import React from 'react'
-import { render, screen, fireEvent } from '@testing-library/react'
+import { render, screen, fireEvent, waitFor, within } from '@testing-library/react'
 import { BrowserRouter } from 'react-router-dom'
-import { HelmetProvider } from 'react-helmet-async'
-import { Header } from '../header/Header'
+import { CinematicHeader } from '../header/redesign/CinematicHeader'
 import { ThemeProvider } from '../../context/ThemeContext'
 
-const renderWithProviders = (component: React.ReactElement) => {
-  return render(
-    <HelmetProvider>
-      <BrowserRouter>
-        <ThemeProvider>
-          {component}
-        </ThemeProvider>
-      </BrowserRouter>
-    </HelmetProvider>
+const renderHeader = () =>
+  render(
+    <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+      <ThemeProvider>
+        <CinematicHeader />
+      </ThemeProvider>
+    </BrowserRouter>
   )
-}
 
-describe('Header Component', () => {
+describe('CinematicHeader', () => {
   test('renders logo and navigation links', () => {
-    renderWithProviders(<Header />)
-    
-    expect(screen.getByText('Portfolio')).toBeInTheDocument()
-    expect(screen.getByText('Home')).toBeInTheDocument()
-    expect(screen.getByText('About')).toBeInTheDocument()
-    expect(screen.getByText('Work')).toBeInTheDocument()
-    expect(screen.getByText('Articles')).toBeInTheDocument()
-    expect(screen.getByText('Now')).toBeInTheDocument()
-    expect(screen.getByText('Contact')).toBeInTheDocument()
+    renderHeader()
+
+    expect(screen.getAllByRole('link', { name: 'Home' })).toHaveLength(2)
+    const nav = screen.getByRole('navigation', { name: 'Main navigation' })
+    const expected = [
+      ['About', '/about'],
+      ['Work', '/work'],
+      ['Services', '/services'],
+      ['Articles', '/articles'],
+      ['Contact', '/contact'],
+    ]
+    for (const [name, href] of expected) {
+      expect(within(nav).getByRole('link', { name })).toHaveAttribute('href', href)
+    }
   })
 
   test('toggles theme when theme button is clicked', () => {
-    renderWithProviders(<Header />)
-    
-    const themeButton = screen.getByLabelText(/Switch to dark mode/i)
-    fireEvent.click(themeButton)
-    
-    // Check if theme toggle button changes
-    expect(screen.getByLabelText(/Switch to light mode/i)).toBeInTheDocument()
+    renderHeader()
+
+    fireEvent.click(screen.getByLabelText('Switch to dark mode'))
+
+    expect(screen.getByLabelText('Switch to light mode')).toBeInTheDocument()
+    expect(document.documentElement).toHaveClass('dark')
   })
 
+  test('opens the mobile menu when the menu button is clicked', () => {
+    renderHeader()
 
-  test('opens mobile menu when hamburger button is clicked', () => {
-    renderWithProviders(<Header />)
-    
-    const mobileMenuButton = screen.getByLabelText('Toggle menu')
-    fireEvent.click(mobileMenuButton)
-    
-    // Check if mobile menu is open
-    expect(screen.getByLabelText('Toggle menu')).toHaveAttribute('aria-expanded', 'true')
+    const menuButton = screen.getByRole('button', { name: 'Open menu' })
+    expect(menuButton).toHaveAttribute('aria-expanded', 'false')
+    fireEvent.click(menuButton)
+
+    expect(menuButton).toHaveAttribute('aria-expanded', 'true')
+    expect(screen.getByRole('dialog', { name: 'Site navigation' })).toBeInTheDocument()
   })
 
-  test('closes mobile menu when route changes', () => {
-    renderWithProviders(<Header />)
-    
-    const mobileMenuButton = screen.getByLabelText('Toggle menu')
-    fireEvent.click(mobileMenuButton)
-    
-    // Navigate to different page - use getAllByText to handle multiple About links
-    const aboutLinks = screen.getAllByText('About')
-    const mobileAboutLink = aboutLinks.find(link => 
-      link.closest('.md\\:hidden') // Find the one in mobile menu
+  test('closes the mobile menu when a link is followed', async () => {
+    renderHeader()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Open menu' }))
+    const drawer = screen.getByRole('dialog', { name: 'Site navigation' })
+    fireEvent.click(within(drawer).getByRole('link', { name: 'About' }))
+
+    expect(window.location.pathname).toBe('/about')
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog', { name: 'Site navigation' })).not.toBeInTheDocument()
+    })
+  })
+
+  test('offers the resume download', () => {
+    renderHeader()
+
+    expect(screen.getByTitle('Download Resume')).toHaveAttribute(
+      'href',
+      '/Himanshu_Salunke_Resume.pdf'
     )
-    if (mobileAboutLink) {
-      fireEvent.click(mobileAboutLink)
-    }
-    
-    // Check if mobile menu is closed
-    expect(screen.getByLabelText('Toggle menu')).toHaveAttribute('aria-expanded', 'false')
-  })
-
-  test('has proper accessibility attributes', () => {
-    renderWithProviders(<Header />)
-    
-    // Check for proper ARIA labels
-    expect(screen.getByLabelText('Home')).toBeInTheDocument()
-    expect(screen.getByLabelText(/Switch to/i)).toBeInTheDocument()
-    expect(screen.getByLabelText('Toggle menu')).toBeInTheDocument()
-    
-    // Check for proper navigation structure
-    const nav = screen.getByRole('navigation')
-    expect(nav).toBeInTheDocument()
   })
 })
