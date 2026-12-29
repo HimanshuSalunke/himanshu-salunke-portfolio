@@ -9,10 +9,11 @@ import '@fontsource/jetbrains-mono/600.css'
 import './index.css'
 import { App } from './app/App.tsx'
 import { reportWebVitals } from './lib/reportWebVitals.ts'
+import { readPrerenderData } from './utils/readPrerenderData.ts'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <App />
+    <App prerenderData={readPrerenderData()} />
     <Analytics />
     <SpeedInsights />
   </StrictMode>,

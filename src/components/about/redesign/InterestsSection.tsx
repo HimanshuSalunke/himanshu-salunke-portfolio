@@ -77,6 +77,8 @@ export const InterestsSection: React.FC = () => {
   const prefersReducedMotion = useReducedMotion()
 
   const activeCategory = interests.find((c) => c.id === activeId) ?? interests[0]
+  // Prerendered HTML has no clicks, so it lists every category
+  const visibleCategories = import.meta.env.SSR ? interests : [activeCategory]
 
   return (
     <section className={`relative overflow-hidden border-t border-violet-500/10 bg-transparent ${journeySectionClass}`}>
@@ -125,40 +127,42 @@ export const InterestsSection: React.FC = () => {
         </div>
 
         <AnimatePresence mode="wait">
-          <motion.div
-            key={activeCategory.id}
-            initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
-            transition={{ duration: 0.25 }}
-            className={`${journeyCardClass} border p-4 sm:p-6 md:p-8 ${activeCategory.color}`}
-          >
-            <div className="mb-5 flex items-center gap-3 sm:mb-6">
-              <span className="text-2xl sm:text-3xl">{activeCategory.icon}</span>
-              <h3 className="text-lg font-bold text-neutral-900 dark:text-white sm:text-xl">
-                {activeCategory.category}
-              </h3>
-            </div>
+          {visibleCategories.map((category) => (
+            <motion.div
+              key={category.id}
+              initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.25 }}
+              className={`${journeyCardClass} border p-4 sm:p-6 md:p-8 ${category.color}`}
+            >
+              <div className="mb-5 flex items-center gap-3 sm:mb-6">
+                <span className="text-2xl sm:text-3xl">{category.icon}</span>
+                <h3 className="text-lg font-bold text-neutral-900 dark:text-white sm:text-xl">
+                  {category.category}
+                </h3>
+              </div>
 
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
-              {activeCategory.items.map((item, index) => (
-                <motion.div
-                  key={item.name}
-                  initial={prefersReducedMotion ? false : { opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: index * 0.06 }}
-                  className="rounded-xl border border-neutral-300/70 bg-white p-3.5 shadow-sm dark:border-neutral-700/50 dark:bg-neutral-900/50 sm:p-4"
-                >
-                  <h4 className="mb-1.5 break-words text-sm font-semibold text-neutral-900 dark:text-white sm:mb-2">
-                    {item.name}
-                  </h4>
-                  <p className="text-xs leading-relaxed text-neutral-600 dark:text-neutral-400">
-                    {item.description}
-                  </p>
-                </motion.div>
-              ))}
-            </div>
-          </motion.div>
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
+                {category.items.map((item, index) => (
+                  <motion.div
+                    key={item.name}
+                    initial={prefersReducedMotion ? false : { opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: index * 0.06 }}
+                    className="rounded-xl border border-neutral-300/70 bg-white p-3.5 shadow-sm dark:border-neutral-700/50 dark:bg-neutral-900/50 sm:p-4"
+                  >
+                    <h4 className="mb-1.5 break-words text-sm font-semibold text-neutral-900 dark:text-white sm:mb-2">
+                      {item.name}
+                    </h4>
+                    <p className="text-xs leading-relaxed text-neutral-600 dark:text-neutral-400">
+                      {item.description}
+                    </p>
+                  </motion.div>
+                ))}
+              </div>
+            </motion.div>
+          ))}
         </AnimatePresence>
       </div>
     </section>

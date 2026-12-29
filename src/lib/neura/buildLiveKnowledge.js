@@ -5,6 +5,7 @@ import matter from 'gray-matter'
 import liveContent from '../../data/site/live-content.json' with { type: 'json' }
 import currentFocus from '../../data/currentFocus.json' with { type: 'json' }
 import articlesData from '../../data/articles.json' with { type: 'json' }
+import social from '../../data/site/social.json' with { type: 'json' }
 
 const MODULE_DIR = dirname(fileURLToPath(import.meta.url))
 const KNOWLEDGE_CACHE_MS = 5 * 60 * 1000
@@ -154,6 +155,7 @@ export function buildLiveKnowledge(rootDir = process.cwd()) {
       secondaryEmail: profile.secondaryEmail,
       phone: profile.phone,
       linkedin: profile.linkedin,
+      linkedinFollowers: social.linkedin.followers,
       github: profile.github,
       availability: profile.availability,
       resumeUrl: profile.resumeUrl,

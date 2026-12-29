@@ -1,5 +1,6 @@
-import React, { useState, useMemo, useEffect } from 'react'
-import { Helmet } from 'react-helmet-async'
+import React, { useState, useMemo, useEffect, useContext } from 'react'
+import { PageSeo } from '../../components/seo/PageSeo'
+import { PrerenderDataContext } from '../../context/PrerenderDataContext'
 import { motion, AnimatePresence } from 'framer-motion'
 import { fetchAllProjects } from '../../utils/projectAPI'
 import { type Project } from '../../utils/clientMdx'
@@ -8,17 +9,17 @@ import WorkToolbar from '../../components/work/redesign/WorkToolbar'
 import BentoGrid from '../../components/work/redesign/BentoGrid'
 
 const Work: React.FC = () => {
-  const [projects, setProjects] = useState<Project[]>([])
-  const [loading, setLoading] = useState(true)
+  const { projects: prerenderedProjects } = useContext(PrerenderDataContext)
+  const [projects, setProjects] = useState<Project[]>(prerenderedProjects ?? [])
+  const [loading, setLoading] = useState(!prerenderedProjects)
 
-  // Load projects from MDX files
+  // Load projects from MDX files (already embedded when this page was prerendered)
   useEffect(() => {
+    if (prerenderedProjects) return
+
     const loadProjects = async () => {
       try {
         const projectsData = await fetchAllProjects()
-        console.log('🔍 Work page - Loaded projects:', projectsData)
-        console.log('🔍 Work page - Projects count:', projectsData.length)
-        console.log('🔍 Work page - First project:', projectsData[0])
         setProjects(projectsData)
       } catch (error) {
         console.error('❌ Work page - Error loading projects:', error)
@@ -28,7 +29,7 @@ const Work: React.FC = () => {
     }
 
     loadProjects()
-  }, [])
+  }, [prerenderedProjects])
 
   const [searchTerm, setSearchTerm] = useState('')
   const [selectedCategory, setSelectedCategory] = useState('All')
@@ -38,15 +39,6 @@ const Work: React.FC = () => {
   const categories = ['All', 'Machine Learning', 'Computer Vision', 'Deep Learning', 'Data Analysis', 'Data Engineering']
 
   const filteredProjects = useMemo(() => {
-    console.log('🔍 Work page state:', {
-      loading,
-      projectsCount: projects.length,
-      searchTerm,
-      selectedCategory,
-      selectedStatus,
-      sortBy
-    })
-
     const filtered = projects.filter(project => {
       // Safety checks for undefined properties
       if (!project || !project.title || !project.summary || !project.techStack) {
@@ -80,9 +72,8 @@ const Work: React.FC = () => {
       }
     })
 
-    console.log('✅ Work page - Filtered projects:', filtered.length)
     return filtered
-  }, [searchTerm, selectedCategory, selectedStatus, sortBy, projects, loading])
+  }, [searchTerm, selectedCategory, selectedStatus, sortBy, projects])
 
   // Show loading state
   if (loading) {
@@ -103,10 +94,11 @@ const Work: React.FC = () => {
 
   return (
     <>
-      <Helmet>
-        <title>Work - Portfolio</title>
-        <meta name="description" content="Explore my portfolio of web development projects, AI/ML applications, and case studies." />
-      </Helmet>
+      <PageSeo
+        path="/work"
+        title="Work - Portfolio"
+        description="Explore my portfolio of web development projects, AI/ML applications, and case studies."
+      />
 
       <div className="min-h-screen bg-neutral-50 dark:bg-neutral-950 transition-colors duration-300">
 

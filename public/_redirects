@@ -1,2 +1,2 @@
-# Redirect all routes to index.html for client-side routing
-/*    /index.html   200
+# Netlify only: one URL per project. Every page is a static file, so no catch-all is needed.
+/projects/*    /work/:splat   301

@@ -1,7 +1,7 @@
-import React, { useMemo } from 'react'
+import React from 'react'
 import { motion } from 'framer-motion'
 import { SiGithub, SiLinkedin } from 'react-icons/si'
-import { useSocialStats, type SocialStats } from '../../../hooks/useSocialStats'
+import { useSocialStats } from '../../../hooks/useSocialStats'
 
 interface SocialPlatform {
   name: string
@@ -16,7 +16,10 @@ interface SocialPlatform {
   }[]
 }
 
-const getSocialPlatforms = (socialStats: SocialStats): SocialPlatform[] => [
+const getSocialPlatforms = ({
+  github,
+  linkedin,
+}: ReturnType<typeof useSocialStats>): SocialPlatform[] => [
   {
     name: 'GitHub',
     icon: SiGithub,
@@ -25,24 +28,9 @@ const getSocialPlatforms = (socialStats: SocialStats): SocialPlatform[] => [
     color: 'from-gray-800 to-gray-900',
     description: 'Where the magic happens ✨',
     stats: [
-      {
-        label: 'Repositories',
-        value: socialStats.github.isLoading
-          ? '...'
-          : socialStats.github.repositories || 0,
-      },
-      {
-        label: 'Stars',
-        value: socialStats.github.isLoading
-          ? '...'
-          : socialStats.github.stars || 0,
-      },
-      {
-        label: 'Followers',
-        value: socialStats.github.isLoading
-          ? '...'
-          : socialStats.github.followers || 0,
-      },
+      { label: 'Repositories', value: github?.repositories ?? '-' },
+      { label: 'Stars', value: github?.stars ?? '-' },
+      { label: 'Followers', value: github?.followers ?? '-' },
     ],
   },
   {
@@ -53,23 +41,14 @@ const getSocialPlatforms = (socialStats: SocialStats): SocialPlatform[] => [
     color: 'from-blue-600 to-blue-700',
     description: 'Professional networking & ML articles 📝',
     stats: [
-      { label: 'Followers', value: '28K+' },
-      {
-        label: 'Articles',
-        value: socialStats.linkedin.isLoading
-          ? '...'
-          : `${socialStats.linkedin.articles || 0}+`,
-      },
+      { label: 'Followers', value: linkedin.followers },
+      { label: 'Articles', value: `${__ARTICLE_COUNT__}+` },
     ],
   },
 ]
 
 export const ConnectHub: React.FC = () => {
-  const socialStats = useSocialStats()
-  const socialPlatforms = useMemo(
-    () => getSocialPlatforms(socialStats),
-    [socialStats]
-  )
+  const socialPlatforms = getSocialPlatforms(useSocialStats())
 
   return (
     <section className="px-4 py-20">

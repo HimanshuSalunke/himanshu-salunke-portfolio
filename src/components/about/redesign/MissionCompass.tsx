@@ -72,6 +72,8 @@ export const MissionCompass: React.FC = () => {
   const prefersReducedMotion = useReducedMotion()
 
   const activeValue = values.find((v) => v.id === activeValueId) ?? values[0]
+  // Prerendered HTML has no clicks, so it lists every value
+  const visibleValues = import.meta.env.SSR ? values : [activeValue]
 
   return (
     <section className={`relative overflow-hidden border-t border-violet-500/10 bg-transparent ${journeySectionClass}`}>
@@ -155,17 +157,20 @@ export const MissionCompass: React.FC = () => {
             })}
           </div>
 
-          <motion.div
-            key={activeValue.id}
-            initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.25 }}
-            className={`rounded-2xl border p-4 text-neutral-700 dark:text-neutral-300 sm:p-5 ${activeValue.accent}`}
-          >
-            <p className="text-center text-sm leading-relaxed sm:text-base">
-              {activeValue.description}
-            </p>
-          </motion.div>
+          {visibleValues.map((value) => (
+            <motion.div
+              key={value.id}
+              initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.25 }}
+              className={`rounded-2xl border p-4 text-neutral-700 dark:text-neutral-300 sm:p-5 ${value.accent}`}
+            >
+              <p className="text-center text-sm leading-relaxed sm:text-base">
+                {import.meta.env.SSR && `${value.title}: `}
+                {value.description}
+              </p>
+            </motion.div>
+          ))}
         </div>
       </div>
     </section>

@@ -1,5 +1,7 @@
 import React from 'react'
 import { Helmet } from 'react-helmet-async'
+import { PageSeo } from '../../components/seo/PageSeo'
+import { PERSON_SCHEMA } from '../../config/personSchema'
 import { CinematicHero } from '../../components/home/redesign/CinematicHero'
 import { ImpactMetrics } from '../../components/home/redesign/ImpactMetrics'
 import { CertificationHighlights } from '../../components/home/redesign/CertificationHighlights'
@@ -9,48 +11,21 @@ import { ExplorationGrid } from '../../components/home/redesign/ExplorationGrid'
 const Home: React.FC = () => {
   return (
     <>
+      <PageSeo
+        path="/"
+        title="Himanshu Salunke | Data Scientist & AI Engineer"
+        description="Building intelligent solutions with React, Python, and Machine Learning. Explore my projects, research, and technical writing."
+      />
       <Helmet>
-        <title>Himanshu Salunke | Data Scientist & AI Engineer</title>
-        <meta name="description" content="Building intelligent solutions with React, Python, and Machine Learning. Explore my projects, research, and technical writing." />
-        <meta property="og:title" content="Himanshu Salunke | Data Scientist & AI Engineer" />
-        <meta property="og:description" content="Building intelligent solutions with React, Python, and Machine Learning. Explore my projects, research, and technical writing." />
-        <meta property="og:type" content="website" />
-        <meta property="og:url" content="https://himanshu-salunke.vercel.app" />
         <meta property="og:image" content="https://himanshu-salunke.vercel.app/og-card.png" />
         <meta property="og:image:width" content="1200" />
         <meta property="og:image:height" content="630" />
 
-        <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:title" content="Himanshu Salunke | Data Scientist & AI Engineer" />
-        <meta name="twitter:description" content="Building intelligent solutions with React, Python, and Machine Learning. Explore my projects, research, and technical writing." />
-        <meta name="twitter:image" content="https://himanshu-salunke.vercel.app/og-image.png" />
+        <meta name="twitter:image" content="https://himanshu-salunke.vercel.app/og-card.png" />
 
         {/* JSON-LD Structured Data */}
         <script type="application/ld+json">
-          {JSON.stringify({
-            "@context": "https://schema.org",
-            "@type": "Person",
-            "name": "Himanshu Salunke",
-            "jobTitle": "Aspiring Data Scientist",
-            "description": "Aspiring Data Scientist specializing in React, TypeScript, Python, and cutting-edge AI technologies",
-            "url": "https://himanshu-salunke.vercel.app",
-            "sameAs": [
-              "https://github.com/HimanshuSalunke",
-              "https://www.linkedin.com/in/himanshuksalunke",
-              "https://twitter.com/Wiser_0221"
-            ],
-            "knowsAbout": [
-              "React",
-              "TypeScript",
-              "Python",
-              "Machine Learning",
-              "Artificial Intelligence",
-              "Microsoft Fabric",
-              "Apache Spark",
-              "Web Development",
-              "Full-Stack Development"
-            ]
-          })}
+          {JSON.stringify(PERSON_SCHEMA)}
         </script>
       </Helmet>
 

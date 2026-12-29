@@ -71,6 +71,15 @@ test.describe('Portfolio Website', () => {
     await expect(page.locator('#main-content a[href^="/work/"]').first()).toBeVisible()
   })
 
+  test('should leave the work page after filtering projects', async ({ page }) => {
+    await page.goto('/work')
+    await page.getByRole('button', { name: 'Computer Vision' }).click()
+    await expect(page.locator('#main-content a[href^="/work/"]')).toHaveCount(2)
+
+    await page.locator('header a[href="/contact"]').first().click()
+    await expect(page.locator('h1')).toContainText("Let's Build the")
+  })
+
   test('should show scroll progress', async ({ page }) => {
     // The app resets scroll shortly after load, so retry until the scroll sticks
     await expect(async () => {

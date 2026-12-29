@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from 'react'
-import { Helmet } from 'react-helmet-async'
+import { PageSeo } from '../../components/seo/PageSeo'
 import { motion } from 'framer-motion'
 import { Button } from '../../components/ui/Button'
 import { SearchAndFilter } from '../../components/ui/SearchAndFilter'
@@ -66,13 +66,12 @@ const Articles: React.FC = () => {
 
   return (
     <>
-      <Helmet>
-        <title>Articles - Portfolio</title>
-        <meta name="description" content="Comprehensive articles on Machine Learning, Deep Learning, and Reinforcement Learning. Explore AI/ML concepts, algorithms, and practical applications." />
-        <meta property="og:title" content="Knowledge Hub - AI/ML Articles" />
-        <meta property="og:description" content="Comprehensive articles on Machine Learning, Deep Learning, and Reinforcement Learning. Explore AI/ML concepts, algorithms, and practical applications." />
-        <meta property="og:type" content="website" />
-      </Helmet>
+      <PageSeo
+        path="/articles"
+        title="Articles - Portfolio"
+        ogTitle="Knowledge Hub - AI/ML Articles"
+        description="Comprehensive articles on Machine Learning, Deep Learning, and Reinforcement Learning. Explore AI/ML concepts, algorithms, and practical applications."
+      />
 
       <div className="min-h-screen py-24 px-4 bg-neutral-50 dark:bg-neutral-950 transition-colors duration-300 relative overflow-hidden">
         {/* Background Effects */}

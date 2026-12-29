@@ -1,10 +1,9 @@
-<!-- COMMENTED OUT PROJECT - Sentiment Analysis with BERT
 ---
 id: "sentiment-analysis-with-bert"
 title: "Sentiment Analysis with BERT"
 summary: "Delivered 92.7% accuracy in emotion classification by fine-tuning BERT model on SMILE dataset. Engineered complete ML pipeline processing 500+ predictions per minute."
 category: "Deep Learning"
-coverImage: "/images/projects/sentiment-analysis-bert/cover-02.jpg"
+coverImage: "/images/projects/sentiment-analysis-bert/emotion-distribution.png"
 date: "2024-01-10"
 techStack:
   - "BERT"
@@ -34,7 +33,9 @@ publishedAt: "2024-01-10"
 order: 3
 completionDate: "2024-02-15"
 images:
-  - "/images/projects/sentiment-analysis-bert/cover-02.jpg"
+  - "/images/projects/sentiment-analysis-bert/emotion-distribution.png"
+  - "/images/projects/sentiment-analysis-bert/tweet-length.png"
+  - "/images/projects/sentiment-analysis-bert/train-validation-split.png"
 link: "https://github.com/HimanshuSalunke/Sentiment-Analysis-with-Deep-Learning-Using-Bert"
 outputLink: 
 tag: "Deep Learning"
@@ -47,6 +48,20 @@ tag: "Deep Learning"
 - **Accelerated training time by 45%** as measured by epoch completion by implementing optimized training configuration with early stopping and learning rate scheduling.
 
 - **Engineered complete ML pipeline** processing 500+ predictions per minute as measured by throughput by deploying FastAPI production server with model optimization and efficient preprocessing.
+
+## Dataset Insights
+
+### Tweets per Emotion
+![Bar chart of tweets per emotion in the SMILE dataset](/images/projects/sentiment-analysis-bert/emotion-distribution.png)
+*Class balance after removing unlabelled and multi-label tweets*
+
+### Tweet Length by Emotion
+![Box plot of words per tweet for each emotion](/images/projects/sentiment-analysis-bert/tweet-length.png)
+*Words per tweet for each emotion*
+
+### Train and Validation Split
+![Bar chart of training and validation tweets per emotion](/images/projects/sentiment-analysis-bert/train-validation-split.png)
+*Stratified 85/15 split that keeps every emotion in both sets*
 
 ## Complete ML Pipeline
 
@@ -230,4 +245,3 @@ if __name__ == "__main__":
 - **Performance Engineering**: Async processing and scalability patterns
 - **Production ML**: End-to-end ML pipeline from training to deployment
 - **API Development**: Building robust, scalable machine learning APIs
--->

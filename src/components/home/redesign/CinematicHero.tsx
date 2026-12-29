@@ -41,9 +41,12 @@ const TypewriterText: React.FC<{ text: string; speed?: number }> = ({ text, spee
     return () => clearTimeout(timeout)
   }, [currentChar, currentSkill, isDeleting, skills, speed])
 
+  // Prerendered HTML cannot type, so it shows the full list
+  const visibleText = import.meta.env.SSR ? text : skills[currentSkill].substring(0, currentChar)
+
   return (
     <span className="inline-block min-w-0 max-w-full break-words text-left font-bold text-cyan-600 dark:text-cyan-400">
-      <span>{skills[currentSkill].substring(0, currentChar)}</span>
+      <span>{visibleText}</span>
       <span className="ml-1 animate-pulse text-purple-500 dark:text-purple-400">|</span>
     </span>
   )

@@ -1,9 +1,11 @@
 import { defineConfig } from 'vitest/config'
 import react from '@vitejs/plugin-react'
 import { resolve } from 'path'
+import { contentCounts } from './scripts/lib/content.mjs'
 
 export default defineConfig({
   plugins: [react()],
+  define: contentCounts(),
   test: {
     globals: true,
     environment: 'jsdom',

@@ -1,5 +1,5 @@
 import React from 'react'
-import { motion } from 'framer-motion'
+import { motion, PresenceContext } from 'framer-motion'
 import { Search } from 'lucide-react'
 
 interface WorkToolbarProps {
@@ -41,11 +41,15 @@ const WorkToolbar: React.FC<WorkToolbarProps> = ({
                         >
                             <span className="relative z-10">{category}</span>
                             {activeCategory === category && (
-                                <motion.div
-                                    layoutId="activeCategory"
-                                    className="absolute inset-0 bg-neutral-900 dark:bg-white rounded-xl"
-                                    transition={{ type: "spring", stiffness: 300, damping: 30 }}
-                                />
+                                // Opt out of the page exit: once it has moved, a shared-layout element
+                                // never reports its exit as done and would block navigation
+                                <PresenceContext.Provider value={null}>
+                                    <motion.div
+                                        layoutId="activeCategory"
+                                        className="absolute inset-0 bg-neutral-900 dark:bg-white rounded-xl"
+                                        transition={{ type: "spring", stiffness: 300, damping: 30 }}
+                                    />
+                                </PresenceContext.Provider>
                             )}
                             {activeCategory === category && (
                                 <span className="absolute inset-0 z-10 flex items-center justify-center text-white dark:text-black font-semibold">

@@ -73,9 +73,6 @@ const WorkHero: React.FC = () => {
                     A collection of high-impact projects exploring the intersection of <span className="text-neutral-900 dark:text-white font-semibold">AI Agents</span>, <span className="text-neutral-900 dark:text-white font-semibold">Data Engineering</span>, and <span className="text-neutral-900 dark:text-white font-semibold">Product Design</span>.
                 </motion.p>
             </motion.div>
-
-            {/* Decorative Grid Lines */}
-            <div className="absolute inset-0 bg-[url('/grid.svg')] opacity-[0.03] dark:opacity-[0.05] pointer-events-none" />
         </section>
     )
 }

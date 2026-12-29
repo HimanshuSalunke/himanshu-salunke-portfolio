@@ -1,5 +1,5 @@
 import React from 'react'
-import { Helmet } from 'react-helmet-async'
+import { PageSeo } from '../../components/seo/PageSeo'
 import { ServicesHero } from '../../components/services/ServicesHero'
 import { WhatICanBuild } from '../../components/services/WhatICanBuild'
 import { HowItWorks } from '../../components/services/HowItWorks'
@@ -10,13 +10,11 @@ import { PaymentInfo } from '../../components/services/PaymentInfo'
 const Services: React.FC = () => {
   return (
     <>
-      <Helmet>
-        <title>Services - Professional AI/ML & Data Science</title>
-        <meta name="description" content="Professional AI/ML and Data Science services. Complete code, documentation, and deployment support. Industry-standard pricing starting from ₹15k." />
-        <meta property="og:title" content="Services - Professional AI/ML & Data Science" />
-        <meta property="og:description" content="Professional AI/ML and Data Science services. Complete code, documentation, and deployment support." />
-        <meta property="og:type" content="website" />
-      </Helmet>
+      <PageSeo
+        path="/services"
+        title="Services - Professional AI/ML & Data Science"
+        description="Professional AI/ML and Data Science services. Complete code, documentation, and deployment support. Industry-standard pricing starting from ₹5k."
+      />
 
       <div className="min-h-screen">
         {/* Hero Section */}

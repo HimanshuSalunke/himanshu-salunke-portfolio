@@ -12,6 +12,7 @@ import { RouteErrorBoundary, RouteLoadingFallback } from '../components/performa
 import { SkipLinks } from '../components/accessibility/SkipLinks'
 import { ToastProvider, ToastStyles } from '../components/ui/Toast'
 import { useReducedMotion } from 'framer-motion'
+import { PrerenderDataContext, type PrerenderData } from '../context/PrerenderDataContext'
 
 // Lazy load pages for better performance
 const Home = lazy(() => import('./pages/Home.tsx'))
@@ -33,7 +34,7 @@ const CartoonLivingEntity = lazy(() =>
 const LoadingSpinner: React.FC = () => <RouteLoadingFallback />
 
 // Separated Routes component to use useLocation hook inside Router context
-const AppRoutes: React.FC = () => {
+export const AppRoutes: React.FC = () => {
   const location = useLocation()
   const prefersReducedMotion = useReducedMotion()
   const isSupported = false
@@ -105,9 +106,12 @@ const AppRoutes: React.FC = () => {
         </main>
 
         <CinematicFooter />
-        <Suspense fallback={null}>
-          <CartoonLivingEntity />
-        </Suspense>
+        {/* The chat widget is browser-only, so it is left out of the prerendered HTML */}
+        {!import.meta.env.SSR && (
+          <Suspense fallback={null}>
+            <CartoonLivingEntity />
+          </Suspense>
+        )}
         <EasterEgg />
         <ToastProvider />
         <ToastStyles />
@@ -158,12 +162,18 @@ const AppContent: React.FC = () => {
   )
 }
 
-export const App: React.FC = () => {
+interface AppProps {
+  prerenderData?: PrerenderData
+}
+
+export const App: React.FC<AppProps> = ({ prerenderData = {} }) => {
   return (
     <HelmetProvider>
-      <ThemeProvider>
-        <AppContent />
-      </ThemeProvider>
+      <PrerenderDataContext.Provider value={prerenderData}>
+        <ThemeProvider>
+          <AppContent />
+        </ThemeProvider>
+      </PrerenderDataContext.Provider>
     </HelmetProvider>
   )
 }

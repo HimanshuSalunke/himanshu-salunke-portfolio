@@ -296,7 +296,8 @@ const TimelineCard: React.FC<TimelineCardProps> = ({
                 />
               </div>
               <AnimatePresence>
-                {isExpanded && (
+                {/* Prerendered HTML has no clicks, so it always includes the full story */}
+                {(isExpanded || import.meta.env.SSR) && (
                   <motion.div
                     initial={{ height: 0, opacity: 0 }}
                     animate={{ height: 'auto', opacity: 1 }}

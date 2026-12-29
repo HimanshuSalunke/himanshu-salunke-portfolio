@@ -1,13 +1,16 @@
 {
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist",
   "functions": {
     "api/neura/chat/index.ts": {
       "includeFiles": "src/data/**"
     }
   },
-  "rewrites": [
+  "redirects": [
     {
-      "source": "/((?!api/).*)",
-      "destination": "/index.html"
+      "source": "/projects/:slug",
+      "destination": "/work/:slug",
+      "permanent": true
     }
   ],
   "headers": [

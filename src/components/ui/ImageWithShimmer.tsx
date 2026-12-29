@@ -23,8 +23,9 @@ export const ImageWithShimmer: React.FC<ImageWithShimmerProps> = ({
   priority = false,
   placeholder,
 }) => {
-  const [isLoaded, setIsLoaded] = useState(false)
-  const [isInView, setIsInView] = useState(priority)
+  // Prerendered HTML has no scrolling, so it always includes the image
+  const [isLoaded, setIsLoaded] = useState(import.meta.env.SSR)
+  const [isInView, setIsInView] = useState(priority || import.meta.env.SSR)
   const [hasError, setHasError] = useState(false)
   const imgRef = useRef<HTMLImageElement>(null)
 

@@ -3,7 +3,7 @@ id: "financial-research-assistant-rag"
 title: "Financial Research Assistant (RAG)"
 summary: "Production-ready local RAG system powered by Microsoft Phi-3 Mini and BGE embeddings. Features GPU-accelerated GGUF inference, sub-second retrieval, and citation-backed financial analysis."
 category: "Deep Learning"
-coverImage: "/images/projects/financial-rag/cover.png"
+coverImage: "/images/projects/financial-rag/app-dashboard.jpg"
 date: "2025-12-28"
 techStack:
   - "Python"
@@ -30,7 +30,9 @@ liveUrl: ""
 publishedAt: "2025-12-28"
 order: 0
 completionDate: "2025-12-27"
-images: []
+images:
+  - "/images/projects/financial-rag/app-dashboard.jpg"
+  - "/images/projects/financial-rag/api-docs.jpg"
 link: "https://github.com/HimanshuSalunke/Financial-Research-Assistant-RAG-"
 outputLink:
 tag: "Generative AI"
@@ -57,6 +59,16 @@ graph TD
     F -->|Context + Query| H[Phi-3 Mini 4K (GGUF)]
     H -->|LlamaCpp via CUDA| I[Final Response]
 ```
+
+## Application Screenshots
+
+### Ask Questions About a 10-K
+![Financial Research Assistant with Tesla's 2023 10-K loaded and a question entered](/images/projects/financial-rag/app-dashboard.jpg)
+*Streamlit app with Tesla's 2023 annual report processed and ready for questions*
+
+### REST API
+![FastAPI documentation page listing the upload, query and health endpoints](/images/projects/financial-rag/api-docs.jpg)
+*FastAPI backend with upload, query, and health check endpoints*
 
 ## Key Achievements
 

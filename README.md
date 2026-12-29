@@ -208,7 +208,7 @@ himanshu-portfolio-website/
 | Script | Description |
 |--------|-------------|
 | `npm run dev` | Start development server with hot reload |
-| `npm run build` | Build for production |
+| `npm run build` | Build for production and prerender every page to static HTML |
 | `npm run preview` | Preview production build |
 | `npm run lint` | Run ESLint |
 | `npm run lint:fix` | Fix ESLint issues |
@@ -216,7 +216,7 @@ himanshu-portfolio-website/
 | `npm run typecheck` | Run TypeScript type checking |
 | `npm run test` | Run unit tests |
 | `npm run test:e2e` | Run end-to-end tests |
-| `npm run generate:sitemap` | Generate sitemap.xml |
+| `npm run generate:sitemap` | Refresh `public/sitemap.xml` (production builds generate their own) |
 
 ## 📊 Content Management
 
@@ -257,6 +257,9 @@ date: "2024-01-15"
 featured: true
 ---
 ```
+
+### **Social counts**
+GitHub numbers load live through `/api/social-stats/github` and are cached for an hour. LinkedIn has no public API for follower counts, so update them in `src/data/site/social.json`.
 
 ## 🔧 Configuration
 

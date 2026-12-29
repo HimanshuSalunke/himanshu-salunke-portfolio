@@ -17,12 +17,16 @@ export const StatsCounter: React.FC<StatsCounterProps> = ({
   duration = 2,
   className = '',
 }) => {
-  const [count, setCount] = useState(0)
+  const [count, setCount] = useState(value)
   const ref = useRef(null)
   const isInView = useInView(ref, { once: true })
 
   useEffect(() => {
-    if (!isInView) return
+    // Hold the real value until the counter is on screen, then animate up to it
+    if (!isInView) {
+      setCount(value)
+      return
+    }
 
     let startTime: number
     let animationFrame: number

@@ -4,11 +4,13 @@ import { imagetools } from 'vite-imagetools'
 import mdx from '@mdx-js/rollup'
 import remarkGfm from 'remark-gfm'
 import remarkFrontmatter from 'remark-frontmatter'
+import { contentCounts } from './scripts/lib/content.mjs'
 // import rehypeShiki from 'rehype-shiki' // TODO: Fix type declarations
 // import { shiki } from 'shiki' // TODO: Use shiki for syntax highlighting
 
 // https://vite.dev/config/
-export default defineConfig({
+export default defineConfig(({ isSsrBuild }) => ({
+  define: contentCounts(),
   plugins: [
     react(),
     imagetools({
@@ -83,11 +85,14 @@ export default defineConfig({
     rollupOptions: {
       external: ['canvas', 'fs', 'path'],
       output: {
-        manualChunks: {
-          vendor: ['react', 'react-dom'],
-          router: ['react-router-dom'],
-          motion: ['framer-motion'],
-        },
+        // The prerender build runs in Node, where these packages stay external
+        manualChunks: isSsrBuild
+          ? undefined
+          : {
+              vendor: ['react', 'react-dom'],
+              router: ['react-router-dom'],
+              motion: ['framer-motion'],
+            },
       },
     },
     chunkSizeWarningLimit: 1000,
@@ -96,5 +101,9 @@ export default defineConfig({
     include: ['framer-motion'],
     exclude: ['framer-motion/dom']
   },
+  ssr: {
+    // CommonJS build without named exports, so Node cannot import it directly
+    noExternal: ['react-helmet-async'],
+  },
   assetsInclude: ['**/*.wasm'],
-})
+}))

@@ -16,7 +16,6 @@ const ProjectHero: React.FC<ProjectHeroProps> = ({ project }) => {
             <div className="absolute inset-0 z-0 opacity-30 dark:opacity-20 pointer-events-none">
                 <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-primary-500/20 rounded-full blur-[120px]" />
                 <div className="absolute bottom-0 left-0 w-[500px] h-[500px] bg-secondary-500/20 rounded-full blur-[120px]" />
-                <div className="absolute inset-0 bg-[url('/grid.svg')] opacity-[0.1]" />
             </div>
 
             <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">

@@ -2,7 +2,6 @@ import React from 'react'
 import { motion, useReducedMotion } from 'framer-motion'
 import { Briefcase, FileText, FolderKanban, Star } from 'lucide-react'
 import { StatsCounter } from '../../ui/StatsCounter'
-import { useUnifiedStats } from '../../../hooks/useUnifiedStats'
 import {
   NeuralLayerCard,
   NeuralMeshBackground,
@@ -83,12 +82,11 @@ const StatCard: React.FC<StatCardProps> = ({ stat, index }) => (
 )
 
 export const ImpactMetrics: React.FC = () => {
-  const unifiedStats = useUnifiedStats()
   const prefersReducedMotion = useReducedMotion()
 
   const stats: StatConfig[] = [
     {
-      value: unifiedStats.projectsCompleted,
+      value: __PROJECT_COUNT__,
       suffix: '+',
       label: 'Projects',
       sublabel: 'Completed work',
@@ -115,7 +113,7 @@ export const ImpactMetrics: React.FC = () => {
       ...accentMap.cyan,
     },
     {
-      value: unifiedStats.isLoading ? 0 : unifiedStats.totalArticles,
+      value: __ARTICLE_COUNT__,
       suffix: '',
       label: 'Articles',
       sublabel: 'Technical guides',

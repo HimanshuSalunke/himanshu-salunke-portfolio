@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react'
+import React, { useState, useEffect, useMemo, useContext } from 'react'
 import { Helmet } from 'react-helmet-async'
 import { motion } from 'framer-motion'
 import { useParams, useNavigate } from 'react-router-dom'
@@ -8,7 +8,8 @@ import { MDXContentRenderer } from '../../components/mdx/MDXContentRenderer'
 import { ErrorBoundary } from '../../components/ErrorBoundary'
 import { type Project } from '../../utils/clientMdx'
 import { fetchProject, fetchRelatedProjects } from '../../utils/projectAPI'
-import { SITE_CONFIG, getCurrentUrl } from '../../config/site'
+import { SITE_CONFIG } from '../../config/site'
+import { PrerenderDataContext } from '../../context/PrerenderDataContext'
 import ProjectHero from '../../components/project/redesign/ProjectHero'
 import ProjectSidebar from '../../components/project/redesign/ProjectSidebar'
 
@@ -19,18 +20,18 @@ const Project: React.FC = () => {
 
   const { slug } = useParams<{ slug: string }>()
   const navigate = useNavigate()
-  // const { currentUrl } = useSafeWindow() // Removed unused hook
-  const currentUrl = typeof window !== 'undefined' ? window.location.href : ''
+  const prerenderData = useContext(PrerenderDataContext)
+  const prerendered = prerenderData.project?.slug === slug ? prerenderData : null
 
-  const [project, setProject] = useState<Project | null>(null)
-  const [loading, setLoading] = useState(true)
+  const [project, setProject] = useState<Project | null>(prerendered?.project ?? null)
+  const [loading, setLoading] = useState(!prerendered)
 
   const [error, setError] = useState<string | null>(null)
-  const [relatedProjects, setRelatedProjects] = useState<Project[]>([])
+  const [relatedProjects, setRelatedProjects] = useState<Project[]>(prerendered?.relatedProjects ?? [])
 
   // Memoized project loading function
   useEffect(() => {
-    if (!slug) return
+    if (!slug || prerendered) return
 
     let isActive = true
     setLoading(true)
@@ -58,16 +59,16 @@ const Project: React.FC = () => {
     return () => {
       isActive = false
     }
-  }, [slug])
+  }, [slug, prerendered])
 
   // Load related projects when project loads
   useEffect(() => {
-    if (project && project.slug) {
+    if (project && project.slug && !prerendered) {
       fetchRelatedProjects(project.slug, 3)
         .then(setRelatedProjects)
         .catch(err => console.warn('Failed to load related projects:', err))
     }
-  }, [project])
+  }, [project, prerendered])
 
   // Scroll to top when slug changes
   useEffect(() => {
@@ -86,13 +87,14 @@ const Project: React.FC = () => {
       title: `${project.title} - ${SITE_CONFIG.name}`,
       description: project.summary,
       keywords: project.techStack.join(', '),
-      url: currentUrl || `${SITE_CONFIG.url}/projects/${project.slug}`,
+      // /work/:slug is the one canonical URL; /projects/:slug redirects to it
+      url: `${SITE_CONFIG.url}/work/${project.slug}`,
       image: project.coverImage,
       date: project.date,
       author: SITE_CONFIG.author,
       twitterHandle: SITE_CONFIG.twitterHandle
     }
-  }, [project, currentUrl])
+  }, [project])
 
   if (loading) {
     return (
@@ -154,7 +156,7 @@ const Project: React.FC = () => {
         <meta property="og:description" content={metaData?.description || project.summary} />
         <meta property="og:type" content="article" />
         <meta property="og:image" content={shareImageUrl} />
-        <meta property="og:url" content={metaData?.url || getCurrentUrl()} />
+        <meta property="og:url" content={metaData?.url} />
         <meta property="og:site_name" content={SITE_CONFIG.name} />
         <meta property="article:published_time" content={metaData?.date || project.date} />
         <meta property="article:author" content={metaData?.author || SITE_CONFIG.author} />
@@ -171,7 +173,7 @@ const Project: React.FC = () => {
 
         {/* Additional SEO */}
         <meta name="theme-color" content={SITE_CONFIG.themeColor} />
-        <link rel="canonical" href={metaData?.url || getCurrentUrl()} />
+        <link rel="canonical" href={metaData?.url} />
 
         {/* Structured Data */}
         <script type="application/ld+json">
@@ -185,8 +187,8 @@ const Project: React.FC = () => {
               "name": SITE_CONFIG.author
             },
             "dateCreated": project.date,
-            "image": project.coverImage,
-            "url": metaData?.url || getCurrentUrl(),
+            "image": shareImageUrl,
+            "url": metaData?.url,
             "keywords": project.techStack.join(', '),
             "genre": project.category,
             "inLanguage": SITE_CONFIG.language
